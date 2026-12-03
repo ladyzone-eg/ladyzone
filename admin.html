@@ -21,8 +21,8 @@ input,select{width:100%;padding:11px;border:1px solid #d9c6d1;border-radius:10px
 </style></head><body>
 <h1>إدارة ليدي زون</h1>
 <div id="login" class="card">
-<p style="font-size:14px;color:#5a4a54">ادخلي مفتاح الإدارة (مرة واحدة على التليفون ده). من غيره محدش يقدر يغيّر حاجة في الموقع.</p>
-<label>مفتاح الإدارة<input id="tok" type="password" autocomplete="off" placeholder="github_pat_..."></label>
+<p style="font-size:14px;color:#5a4a54">ادخلي كلمة سر الإدارة (مرة واحدة على التليفون ده). من غيرها محدش يقدر يغيّر حاجة في الموقع.</p>
+<label>كلمة سر الإدارة<input id="tok" type="password" autocomplete="current-password"></label>
 <button class="btn" id="go">دخول</button>
 </div>
 <div id="app" class="hide">
@@ -83,7 +83,17 @@ $("form").onsubmit=async e=>{e.preventDefault();const old=editing>=0?prods[editi
  try{await publish(editing>=0?"تعديل منتج":"إضافة منتج");reset();draw();say("تم النشر. بيظهر في الموقع خلال دقيقة تقريبًا.",1)}catch(x){prods=bk;say(x.message)}
  $("save").disabled=false};
 async function enter(){try{say("");await load();$("login").classList.add("hide");$("app").classList.remove("hide");draw()}catch(e){$("login").classList.remove("hide");$("app").classList.add("hide");say(e.message);}}
-$("go").onclick=()=>{TOK=$("tok").value.trim();if(!TOK)return;localStorage.setItem("lz_admin_tok",TOK);enter()};
+const BLOB="tBVo/4W7Ptd6cg4+LCXWkZswE+j2sJteQWFyD2S8D2CuEkCRsPLw2n22+oKabN0MfozJB7dciT8wQ4b5aB4iRSYGBkM4GN9JpuLqvvylEURZ+wJ5zj4VZExcnJZR88rRTS5B/Mm677vcGINf4KOcLoYbanC1yjS3Wucm0fWu6LBwye/Bd6cMltk=";
+async function unlock(pw){
+ const raw=Uint8Array.from(atob(BLOB),c=>c.charCodeAt(0));
+ const salt=raw.slice(0,16),iv=raw.slice(16,28),ct=raw.slice(28);
+ const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+ const k=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:600000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
+ return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv},k,ct));
+}
+$("go").onclick=async()=>{const pw=$("tok").value;if(!pw)return;say("جاري التحقق...",1);
+ try{TOK=await unlock(pw)}catch(e){say("كلمة السر غلط");return}
+ localStorage.setItem("lz_admin_tok",TOK);enter()};
 $("out").onclick=e=>{e.preventDefault();localStorage.removeItem("lz_admin_tok");location.reload()};
 if(TOK)enter();
 </script></body></html>
