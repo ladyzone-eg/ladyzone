@@ -79,7 +79,7 @@ function b64(str){const bytes=new TextEncoder().encode(str);let bin="";for(let i
 async function putJSON(msg,retry){
  const body={message:msg,content:b64(JSON.stringify(prods)),branch:"main"};if(sha)body.sha=sha;
  const r=await fetch(API+FILE,{method:"PUT",headers:H({"Content-Type":"application/json"}),body:JSON.stringify(body)});
- if(r.status==409&&!retry){const l=await (await fetch(API+"?ref=main&t="+Date.now(),{headers:H(),cache:"no-store"})).json();const f=l.find(x=>x.name==FILE);sha=f?f.sha:"";return putJSON(msg,1)}
+ if(r.status==409){await load();draw();throw new Error("الموقع اتحدّث من جهاز تاني. حدّثت القائمة، راجعيها وجرّبي تاني.")}
  if(!r.ok){let e="";try{e=(await r.json()).message}catch(x){}throw new Error(r.status==403||r.status==401?"المفتاح مش مسموح له يعدّل":"فشل النشر: "+e)}
  sha=(await r.json()).content.sha;
 }
@@ -140,6 +140,7 @@ $("lf").onsubmit=async e=>{e.preventDefault();const pw=$("tok").value;if(!pw){sa
  $("go").disabled=false;$("go").textContent="دخول";
  if(!ok){say("كلمة السر غلط. فعّلي \"إظهار الكلمة\" وراجعي الحروف الكبيرة والصغيرة والمسافات.");return}
  localStorage.setItem("lz_admin_tok",TOK);enter()};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&TOK&&!$("app").classList.contains("hide")&&editing<0)queue(async()=>{try{await load();draw()}catch(e){}})});
 $("out").onclick=e=>{e.preventDefault();localStorage.removeItem("lz_admin_tok");location.reload()};
 if(TOK)enter();
 </script></body></html>
