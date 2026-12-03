@@ -44,9 +44,6 @@ footer{text-align:center;padding:26px 16px 90px;color:#8a7a7a;font-size:13px}
 .float{position:fixed;bottom:16px;left:16px;background:#25d366;color:#fff;width:auto;padding:0 18px;height:48px;border-radius:30px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;text-decoration:none;box-shadow:0 4px 14px #0003}
 @media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}body{max-width:1000px;margin:auto}}
 
-#admin{display:none;padding:18px 16px 90px;background:#fff}
-body.adm #admin{display:block}body.adm #shop,body.adm .float{display:none}
-#admin h2{color:var(--rose)}
 .f{display:grid;gap:10px;background:var(--blush);padding:14px;border-radius:16px;margin-bottom:18px}
 .f label{font-size:14px;font-weight:600;display:grid;gap:4px}
 .f input,.f select{font-family:inherit;font-size:16px;padding:10px;border:1px solid #d9c3d2;border-radius:10px;background:#fff;width:100%}
@@ -98,26 +95,7 @@ body.adm #admin{display:block}body.adm #shop,body.adm .float{display:none}
 </section>
 
 </div>
-<div id="admin">
-<h2>إدارة المنتجات</h2>
-<p style="margin-bottom:12px;color:#6b5a5a;font-size:14px">املا البيانات واضغط حفظ. المنتج يظهر في الموقع على طول. (الحفظ على نفس الجهاز والمتصفح.)</p>
-<form class="f" id="form">
-<label>صورة المنتج<input type="file" id="photo" accept="image/*"></label><img class="pv" id="pv">
-<label>اسم المنتج<input id="nm" required placeholder="مثال: فستان ساتان طويل"></label>
-<div class="row2"><label>السعر (ج) (سيبه فاضي لو مش محدد)<input id="pr" type="number" inputmode="numeric"></label><label>السعر قبل الخصم (اختياري)<input id="op" type="number" inputmode="numeric"></label></div>
-<label>المقاسات<input id="sz" placeholder="مثال: S - XL"></label>
-<div class="row2"><label>القسم<input id="ct" list="cl" required placeholder="فساتين"><datalist id="cl"></datalist></label>
-<label>الشارة<select id="tg"><option value="">بدون</option><option>جديد</option><option>خصم</option><option>الأكثر طلبًا</option><option>آخر قطعة</option></select></label></div>
-<button class="btn" type="submit" id="save">حفظ المنتج</button>
-<button class="b2" type="button" id="cancel" style="display:none">إلغاء التعديل</button>
-<div class="msg" id="msg"></div>
-</form>
-<h2 style="font-size:18px">المنتجات (<span id="cnt"></span>)</h2>
-<div id="list"></div>
-<div class="tools"><button class="b2" id="pub">تنزيل products.json للنشر</button><button class="b2" id="exp">نسخة احتياطية (تنزيل)</button><label class="b2">استرجاع نسخة<input type="file" id="imp" accept=".json" hidden></label><button class="b2 red" id="rst">رجوع للمنتجات التجريبية</button></div>
-<a href="#" class="btn" style="margin-top:8px">العودة للمتجر</a>
-</div>
-<footer>© ليدي زون | Lady Zone · ملابس حريمي<br>الأسعار بالجنيه المصري · واتساب 01019102710<br><a href="#admin" style="color:#bbb;font-size:11px">إدارة</a></footer>
+<footer>© ليدي زون | Lady Zone · ملابس حريمي<br>الأسعار بالجنيه المصري · واتساب 01019102710</footer>
 <a class="float" id="waFloat" href="#">واتساب</a>
 
 <script>
@@ -139,14 +117,9 @@ const DEF = [
  {n:"فستان سهرة مخمل",c:"فساتين",p:1350,o:0,s:"S - XL",t:"جديد",k:"dress",bg:"#5b2a3c",demo:1},
  {n:"بلوزة شيفون بكم واسع",c:"بلوزات",p:410,o:0,s:"M - XXL",t:"",k:"top",bg:"#a8b5a0",demo:1}
 ];
-const KEY="lz_products";
 let products;
-try{products=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!Array.isArray(products))products=JSON.parse(JSON.stringify(DEF));
-// المنتجات المنشورة: ملف products.json جنب الموقع (الزوار بيشوفوه). لو مفيش تعديلات محلية على الجهاز بنستخدمه.
-let hasLocal=false;try{hasLocal=Array.isArray(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
-if(!hasLocal&&location.protocol.startsWith("http")){fetch("products.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d)&&d.length){products=d;route()}}).catch(()=>{})}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(products));return true}catch(e){alert("المساحة امتلت. احذف منتجات أو صور كبيرة.");return false}}
+if(location.protocol.startsWith("http")){fetch("products.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d)&&d.length){products=d;render()}}).catch(()=>{})}
 
 let cur="الكل";
 let cats=[];
@@ -166,32 +139,6 @@ function render(){
  ${x.s?`<div class="sizes">المقاسات: ${x.s}</div>`:''}${btn}</div></div>`}).join("");
 }
 render();
-// ---- admin ----
-const $=id=>document.getElementById(id);let editing=-1,imgData="";
-function route(){document.body.classList.toggle("adm",location.hash=="#admin");if(location.hash=="#admin")drawAdmin();else{render();window.scrollTo(0,0)}}
-window.addEventListener("hashchange",route);
-function esc(t){return String(t).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]))}
-function drawAdmin(){
- $("cnt").textContent=products.length;
- $("cl").innerHTML=[...new Set(products.map(x=>x.c))].map(c=>`<option value="${esc(c)}">`).join("");
- $("list").innerHTML=products.map((x,i)=>`<div class="li">${x.img?`<img src="${x.img}">`:`<div class="th" style="background:${x.bg||'#999'}"></div>`}<div class="t"><b>${esc(x.n)}</b>${x.p} ج · ${esc(x.c)}</div><button class="b2" onclick="edit(${i})">تعديل</button><button class="b2 red" onclick="del(${i})">حذف</button></div>`).join("")||"<p>مفيش منتجات</p>";
-}
-function resetForm(){editing=-1;imgData="";$("form").reset();$("pv").style.display="none";$("cancel").style.display="none";$("save").textContent="حفظ المنتج"}
-function edit(i){const x=products[i];editing=i;imgData=x.img||"";$("nm").value=x.n;$("pr").value=x.p;$("op").value=x.o||"";$("sz").value=x.s||"";$("ct").value=x.c;$("tg").value=x.t||"";
- if(imgData){$("pv").src=imgData;$("pv").style.display="block"}$("cancel").style.display="inline-block";$("save").textContent="حفظ التعديل";window.scrollTo(0,0)}
-function del(i){if(confirm("متأكد إنك عايز تحذف "+products[i].n+"؟")){products.splice(i,1);persist();drawAdmin()}}
-$("cancel").onclick=resetForm;
-$("photo").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const W=700,k=Math.min(1,W/im.width),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);imgData=c.toDataURL("image/jpeg",.8);$("pv").src=imgData;$("pv").style.display="block"};im.src=r.result};r.readAsDataURL(f)};
-$("form").onsubmit=e=>{e.preventDefault();
- const old=editing>=0?products[editing]:{};
- const p={...old,demo:0,n:$("nm").value.trim(),p:+$("pr").value,o:+$("op").value||0,s:$("sz").value.trim(),c:$("ct").value.trim(),t:$("tg").value,img:imgData,k:old.k||"dress",bg:old.bg||"#7a2e5c"};
- if(editing>=0)products[editing]=p;else{if(products.every(x=>x.demo))products=[];products.unshift(p)}
- if(persist()){$("msg").textContent="تم الحفظ ✓";resetForm();drawAdmin();setTimeout(()=>$("msg").textContent="",2500)}};
-$("pub").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(products)],{type:"application/json"}));a.download="products.json";a.click()};
-$("exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(products)],{type:"application/json"}));a.download="lady-zone-products.json";a.click()};
-$("imp").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(Array.isArray(d)){products=d;persist();drawAdmin();alert("تم الاسترجاع")}}catch(x){alert("الملف مش سليم")}};r.readAsText(f)};
-$("rst").onclick=()=>{if(confirm("ده هيمسح كل منتجاتك ويرجع التجريبية. متأكد؟")){products=JSON.parse(JSON.stringify(DEF));persist();drawAdmin()}};
-route();
 </script>
 </body>
 </html>
