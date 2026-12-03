@@ -77,12 +77,13 @@ body.adm #admin{display:block}body.adm #shop,body.adm .float{display:none}
 
 <div class="perks">
   <div><b>جديد</b>موديلات كل أسبوع</div>
-  <div><b>الدفع</b>عند الاستلام</div>
-  <div><b>واتساب</b>رد سريع</div>
+  <div><b>واتساب</b>اطلبي بسهولة</div>
+  <div><b>ستايل</b>موديلات حريمي</div>
 </div>
 
 <section id="products">
   <h2>وصل حديثًا</h2>
+  <p id="note" style="display:none;background:#f4e8f0;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px;color:#7a2e5c">المنتجات الجاية قريبًا. دي معاينة لشكل المتجر، والأسعار هتتضاف مع أول موديلات.</p>
   <div class="cats" id="cats"></div>
   <div class="grid" id="grid"></div>
 </section>
@@ -92,7 +93,7 @@ body.adm #admin{display:block}body.adm #shop,body.adm .float{display:none}
   <div class="steps">
     <div class="step"><i>1</i>اختاري الموديل والمقاس</div>
     <div class="step"><i>2</i>دوسي "اطلبي على واتساب"</div>
-    <div class="step"><i>3</i>بنأكد معاكي ونشحن في نفس اليوم</div>
+    <div class="step"><i>3</i>هنرد عليكي على واتساب ونتفق على باقي التفاصيل</div>
   </div>
 </section>
 
@@ -103,7 +104,7 @@ body.adm #admin{display:block}body.adm #shop,body.adm .float{display:none}
 <form class="f" id="form">
 <label>صورة المنتج<input type="file" id="photo" accept="image/*"></label><img class="pv" id="pv">
 <label>اسم المنتج<input id="nm" required placeholder="مثال: فستان ساتان طويل"></label>
-<div class="row2"><label>السعر (ج)<input id="pr" type="number" inputmode="numeric" required></label><label>السعر قبل الخصم (اختياري)<input id="op" type="number" inputmode="numeric"></label></div>
+<div class="row2"><label>السعر (ج) (سيبه فاضي لو مش محدد)<input id="pr" type="number" inputmode="numeric"></label><label>السعر قبل الخصم (اختياري)<input id="op" type="number" inputmode="numeric"></label></div>
 <label>المقاسات<input id="sz" placeholder="مثال: S - XL"></label>
 <div class="row2"><label>القسم<input id="ct" list="cl" required placeholder="فساتين"><datalist id="cl"></datalist></label>
 <label>الشارة<select id="tg"><option value="">بدون</option><option>جديد</option><option>خصم</option><option>الأكثر طلبًا</option><option>آخر قطعة</option></select></label></div>
@@ -129,14 +130,14 @@ const icons = {
  coat:'<svg viewBox="0 0 64 64" fill="#fff"><path d="M22 4l10 8 10-8 10 10-4 46H38l-6-28-6 28H16L12 14z"/></svg>'
 };
 const DEF = [
- {n:"طقم جاكيت جلد وجيبة كاروهات",c:"أطقم",p:1450,o:1750,s:"S - XL",t:"جديد",k:"coat",bg:"#3a3036"},
- {n:"فستان ساتان طويل",c:"فساتين",p:980,o:0,s:"M - XXL",t:"",k:"dress",bg:"#7a2e5c"},
- {n:"بلوزة كروب قطن",c:"بلوزات",p:320,o:420,s:"Free Size",t:"خصم",k:"top",bg:"#c58db0"},
- {n:"جيبة بليسيه ميدي",c:"جيب",p:540,o:0,s:"S - XL",t:"",k:"skirt",bg:"#8c6a5d"},
- {n:"ترينش كوت بيج",c:"جاكيتات",p:1650,o:0,s:"M - XXL",t:"الأكثر طلبًا",k:"coat",bg:"#c9a36a"},
- {n:"طقم سويت شيرت فليس",c:"أطقم",p:890,o:1050,s:"S - XL",t:"خصم",k:"top",bg:"#7a8aa0"},
- {n:"فستان سهرة مخمل",c:"فساتين",p:1350,o:0,s:"S - XL",t:"جديد",k:"dress",bg:"#5b2a3c"},
- {n:"بلوزة شيفون بكم واسع",c:"بلوزات",p:410,o:0,s:"M - XXL",t:"",k:"top",bg:"#a8b5a0"}
+ {n:"طقم جاكيت جلد وجيبة كاروهات",c:"أطقم",p:1450,o:1750,s:"S - XL",t:"جديد",k:"coat",bg:"#3a3036",demo:1},
+ {n:"فستان ساتان طويل",c:"فساتين",p:980,o:0,s:"M - XXL",t:"",k:"dress",bg:"#7a2e5c",demo:1},
+ {n:"بلوزة كروب قطن",c:"بلوزات",p:320,o:420,s:"Free Size",t:"خصم",k:"top",bg:"#c58db0",demo:1},
+ {n:"جيبة بليسيه ميدي",c:"جيب",p:540,o:0,s:"S - XL",t:"",k:"skirt",bg:"#8c6a5d",demo:1},
+ {n:"ترينش كوت بيج",c:"جاكيتات",p:1650,o:0,s:"M - XXL",t:"الأكثر طلبًا",k:"coat",bg:"#c9a36a",demo:1},
+ {n:"طقم سويت شيرت فليس",c:"أطقم",p:890,o:1050,s:"S - XL",t:"خصم",k:"top",bg:"#7a8aa0",demo:1},
+ {n:"فستان سهرة مخمل",c:"فساتين",p:1350,o:0,s:"S - XL",t:"جديد",k:"dress",bg:"#5b2a3c",demo:1},
+ {n:"بلوزة شيفون بكم واسع",c:"بلوزات",p:410,o:0,s:"M - XXL",t:"",k:"top",bg:"#a8b5a0",demo:1}
 ];
 const KEY="lz_products";
 let products;
@@ -144,7 +145,7 @@ try{products=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!Array.isArray(products))products=JSON.parse(JSON.stringify(DEF));
 // المنتجات المنشورة: ملف products.json جنب الموقع (الزوار بيشوفوه). لو مفيش تعديلات محلية على الجهاز بنستخدمه.
 let hasLocal=false;try{hasLocal=Array.isArray(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
-if(!hasLocal&&location.protocol.startsWith("http")){fetch("products.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d)){products=d;route()}}).catch(()=>{})}
+if(!hasLocal&&location.protocol.startsWith("http")){fetch("products.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d)&&d.length){products=d;route()}}).catch(()=>{})}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(products));return true}catch(e){alert("المساحة امتلت. احذف منتجات أو صور كبيرة.");return false}}
 
 let cur="الكل";
@@ -155,12 +156,14 @@ document.getElementById("waFloat").href=link("أهلاً ليدي زون، عا�
 function render(){
  cats=["الكل",...new Set(products.map(x=>x.c))];if(!cats.includes(cur))cur="الكل";
  document.getElementById("cats").innerHTML=cats.map(c=>`<button class="cat ${c==cur?'on':''}" onclick="cur='${c}';render()">${c}</button>`).join("");
- document.getElementById("grid").innerHTML=products.filter(x=>cur=="الكل"||x.c==cur).map(x=>`
- <div class="card"><div class="img" style="background:linear-gradient(160deg,${x.bg},${x.bg}bb)">${x.img?`<img class="ph" src="${x.img}" alt="">`:icons[x.k||"dress"]}${x.t?`<span class="tag">${x.t}</span>`:''}</div>
- <div class="info"><div class="name">${x.n}</div>
- <div class="price">${x.o?`<s>${x.o}</s>`:''}${x.p} ج</div>
- <div class="sizes">المقاسات: ${x.s}</div>
- <a class="order" href="${link('أهلاً ليدي زون، عايزة أطلب: '+x.n+' ('+x.p+' ج). المقاس: ')}">اطلبي على واتساب</a></div></div>`).join("");
+ const demo=products.length&&products.every(x=>x.demo);
+ document.getElementById("note").style.display=demo?"block":"none";
+ document.getElementById("grid").innerHTML=products.filter(x=>cur=="الكل"||x.c==cur).map(x=>{
+ const price=x.demo?'':(x.p?`<div class="price">${x.o?`<s>${x.o}</s>`:''}${x.p} ج</div>`:`<div class="price" style="font-size:13px">اسألي عن السعر</div>`);
+ const btn=x.demo?`<span class="order" style="background:#cdbfc7">قريبًا</span>`:`<a class="order" href="${link('أهلاً ليدي زون، عايزة أطلب: '+x.n+(x.p?' ('+x.p+' ج)':'')+'. المقاس: ')}">اطلبي على واتساب</a>`;
+ return `<div class="card"><div class="img" style="background:linear-gradient(160deg,${x.bg||'#7a2e5c'},${x.bg||'#7a2e5c'}bb)">${x.img?`<img class="ph" src="${x.img}" alt="">`:icons[x.k||"dress"]}${(x.demo?'قريبًا':x.t)?`<span class="tag">${x.demo?'قريبًا':x.t}</span>`:''}</div>
+ <div class="info"><div class="name">${x.n}</div>${price}
+ ${x.s?`<div class="sizes">المقاسات: ${x.s}</div>`:''}${btn}</div></div>`}).join("");
 }
 render();
 // ---- admin ----
@@ -181,8 +184,8 @@ $("cancel").onclick=resetForm;
 $("photo").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const W=700,k=Math.min(1,W/im.width),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);imgData=c.toDataURL("image/jpeg",.8);$("pv").src=imgData;$("pv").style.display="block"};im.src=r.result};r.readAsDataURL(f)};
 $("form").onsubmit=e=>{e.preventDefault();
  const old=editing>=0?products[editing]:{};
- const p={...old,n:$("nm").value.trim(),p:+$("pr").value,o:+$("op").value||0,s:$("sz").value.trim(),c:$("ct").value.trim(),t:$("tg").value,img:imgData,k:old.k||"dress",bg:old.bg||"#7a2e5c"};
- if(editing>=0)products[editing]=p;else products.unshift(p);
+ const p={...old,demo:0,n:$("nm").value.trim(),p:+$("pr").value,o:+$("op").value||0,s:$("sz").value.trim(),c:$("ct").value.trim(),t:$("tg").value,img:imgData,k:old.k||"dress",bg:old.bg||"#7a2e5c"};
+ if(editing>=0)products[editing]=p;else{if(products.every(x=>x.demo))products=[];products.unshift(p)}
  if(persist()){$("msg").textContent="تم الحفظ ✓";resetForm();drawAdmin();setTimeout(()=>$("msg").textContent="",2500)}};
 $("pub").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(products)],{type:"application/json"}));a.download="products.json";a.click()};
 $("exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(products)],{type:"application/json"}));a.download="lady-zone-products.json";a.click()};
