@@ -194,7 +194,7 @@ function productView(id){
  ${x.d?`<div class="ds">${E(x.d)}</div>`:''}
  ${x.cols.length?`<h4>اللون</h4><div class="chips" id="cc">${x.cols.map(c=>`<button class="chip" data-v="${E(c)}">${E(c)}</button>`).join("")}</div>`:''}
  ${x.sz.length?`<h4>المقاس</h4><div class="chips" id="sc">${x.sz.map(c=>`<button class="chip" data-v="${E(c)}">${E(c)}</button>`).join("")}</div>`:(x.s?`<h4>المقاسات</h4><div class="sz">${E(x.s)}</div>`:'')}
- ${x.demo?'<span class="big off">قريبًا</span>':x.sold?'<span class="big off">نفدت الكمية</span>':`<a class="big" id="ord" href="#">اطلبي على واتساب</a><button class="big add" id="addc" type="button">أضيفي للسلة</button><div class="hint" id="hint"></div>`}
+ ${x.demo?'<span class="big off">قريبًا</span>':x.sold?'<span class="big off">نفدت الكمية</span>':`${custBox("p")}<a class="big" id="ord" href="#">اطلبي على واتساب</a><button class="big add" id="addc" type="button">أضيفي للسلة</button><div class="hint" id="hint"></div>`}
  </div></div>${rel.length?sec('موديلات مشابهة',rel):''}`}
 function wirePD(x){
  if(!x||x.demo||x.sold)return;const sel={s:"",c:""};
@@ -203,7 +203,7 @@ function wirePD(x){
  upd();
  [["cc","c"],["sc","s"]].forEach(([id,k])=>{const el=$(id);if(!el)return;el.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;sel[k]=b.dataset.v;el.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c==b));$("hint").textContent="";upd();if(k=="c"&&x.cols.length==x.imgs.length&&x.imgs.length>1){const i=x.cols.indexOf(b.dataset.v),g=$("gal");g.scrollTo({left:-i*g.clientWidth,behavior:"smooth"});document.querySelectorAll(".th img").forEach((im,n)=>im.classList.toggle("on",n==i))}}});
  $("addc").onclick=()=>{const m=need();if(m.length){$("hint").textContent="اختاري "+m.join(" و")+" الأول";return}cartAdd(x.id,sel.c,sel.s);toast("اتضافت للسلة")};
- $("ord").onclick=e=>{const m=need();if(m.length){e.preventDefault();$("hint").textContent="اختاري "+m.join(" و")+" الأول";}};
+ bindCust("p");$("ord").onclick=e=>{e.preventDefault();const m=need();if(m.length){$("hint").textContent="اختاري "+m.join(" و")+" الأول";return}if(!readCust("p"))return;$("hint").textContent="";window.location.href=link(buildInvoice([{i:{s:sel.s,c:sel.c,q:1},p:x}]))};
  document.querySelectorAll(".th img").forEach(im=>im.onclick=()=>{const g=$("gal");g.scrollTo({left:-(+im.dataset.i)*g.clientWidth,behavior:"smooth"});document.querySelectorAll(".th img").forEach(i=>i.classList.toggle("on",i==im))});
 }
 let QS="";
@@ -264,6 +264,13 @@ function buildInvoice(L){
  if(np)t+="(الإجمالي من غير المنتجات اللي السعر فيها عند السؤال)\n";
  t+=SEP+"\nشكراً لاختياركم Lady Zone";
  return t}
+const CFS="width:100%;box-sizing:border-box;padding:10px;margin-top:6px;border:1px solid #e3d6df;border-radius:10px;font:inherit;font-size:14px";
+function custBox(pf){return `<div id="${pf}cust" style="margin:10px 0"><input id="${pf}un" type="text" placeholder="الاسم" autocomplete="name" value="${E(CUST.n||"")}" style="${CFS}"><input id="${pf}ut" type="tel" inputmode="tel" placeholder="رقم التليفون" autocomplete="tel" value="${E(CUST.t||"")}" style="${CFS}"><input id="${pf}ua" type="text" placeholder="العنوان (اختياري)" autocomplete="street-address" value="${E(CUST.a||"")}" style="${CFS}"><div id="${pf}err" class="cm" style="color:#b3261e;display:none"></div></div>`}
+function bindCust(pf){[["un","n"],["ut","t"],["ua","a"]].forEach(([id,k])=>{const el=$(pf+id);if(el)el.oninput=()=>{CUST[k]=el.value;saveCust()}})}
+function readCust(pf){CUST.n=$(pf+"un").value.trim();CUST.t=$(pf+"ut").value.trim();CUST.a=$(pf+"ua").value.trim();saveCust();
+ const er=$(pf+"err");if(!CUST.n){er.textContent="اكتبي اسمك الأول";er.style.display="block";$(pf+"un").focus();return false}
+ if(CUST.t.replace(/\D/g,"").length<8){er.textContent="اكتبي رقم تليفون صحيح";er.style.display="block";$(pf+"ut").focus();return false}
+ er.style.display="none";return true}
 function drawCart(){
  const L=cartLines(),n=L.reduce((a,r)=>a+r.i.q,0);const cn=$("cn");cn.textContent=n;cn.classList.toggle("on",n>0);
  if(!L.length){$("cl").innerHTML='<div class="ce">السلة فاضية</div>';$("cf").innerHTML='';return}
